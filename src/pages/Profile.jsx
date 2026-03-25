@@ -15,10 +15,11 @@ import {
   Sparkles,
   MapPin,
 } from "lucide-react";
+import { color } from "three/src/nodes/tsl/TSLCore.js";
 
 export default function Profile() {
   const [visibleCount, setVisibleCount] = useState(2);
-
+const [photos, setPhotos] = useState([]);
   const [activeTab, setActiveTab] = useState("Profile");
   const [rightTab, setRightTab] = useState("Favourite Artworks");
 
@@ -91,7 +92,15 @@ export default function Profile() {
     username: "emma_25",
     name: "Emma Wilson",
   });
-
+const blueBtn = {
+  background: "linear-gradient(135deg, #3b82f6, #2563eb)",
+  color: "#fff",
+  border: "none",
+  padding: "10px 18px",
+  borderRadius: "10px",
+  cursor: "pointer",
+  fontWeight: "600",
+};
   const styles = {
     container: {
       display: "flex",
@@ -212,21 +221,21 @@ export default function Profile() {
       fontWeight: "500",
       marginTop: "2px",
     },
-    tabsCard: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "flex-start",
-      gap: "190px",
-      background: "#fff",
-      borderRadius: "12px",
-      padding: "14px 20px",
-      marginTop: "20px",
-      boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
-    },
-    tabsList: {
-      display: "flex",
-      gap: "32px",
-    },
+tabsCard: {
+  display: "flex",
+  alignItems: "center",
+  width: "100%",
+  justifyContent: "space-between", // 🔥 change from gap
+  background: "#fff",
+  borderRadius: "12px",
+  padding: "12px 20px",
+},
+tabsList: {
+  display: "flex",
+
+  gap: "28px",
+  flexWrap: "nowrap",      // ✅ scroll if small screen
+},
     tabItem: (isActive) => ({
       display: "flex",
       alignItems: "center",
@@ -692,7 +701,19 @@ return (
                   + AI Photo Manager
                 </button>
               </div>
-
+<input
+  type="file"
+  accept="image/*"
+  id="uploadInput"
+  style={{ display: "none" }}
+  onChange={(e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setPhotos((prev) => [url, ...prev]); // 🔥 save + show
+    }
+  }}
+/>
               <div style={styles.topStatsRow}>
                 <div style={styles.statItemTop}>
                   <span style={styles.statValueTop}>548</span>
@@ -712,11 +733,12 @@ return (
             <div style={styles.tabsCard}>
               <div style={styles.tabsList}>
                 {[
-                  { name: "Profile", icon: User },
-                  { name: "Post", icon: PlusSquare },
-                  { name: "Followers", icon: Users },
-                  { name: "Following", icon: UserPlus },
-                ].map((tab) => {
+  { name: "Profile", icon: User },
+  { name: "Post", icon: PlusSquare },
+  { name: "AI Photo Manager", icon: Sparkles }, // ✅ NEW TAB
+  { name: "Followers", icon: Users },
+  { name: "Following", icon: UserPlus },
+].map((tab) => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.name;
                   return (
@@ -824,7 +846,138 @@ return (
     ))}
   </div>
 
-) : activeTab === "Followers" ? (
+) : activeTab === "AI Photo Manager" ? (
+
+  <div style={{
+    background: "#fff",
+    borderRadius: "16px",
+    padding: "20px",
+    boxShadow: "0 2px 10px rgba(0,0,0,0.05)"
+  }}>
+
+    {/* HEADER */}
+    <h2 style={{ marginBottom: "15px", color: "#282121" }}>AI Photo Manager</h2>
+
+    {/* SEARCH BAR */}
+    <div style={{
+      display: "flex",
+      gap: "10px",
+      marginBottom: "20px"
+    }}>
+ <input
+  placeholder="Search your photos..."
+  style={{
+    flex: 1,
+    padding: "14px",
+    borderRadius: "12px",
+    border: "none",
+    background: "#d6dbe2",   // 🔥 dark
+    color: "#282121",
+    outline: "none"
+  }}
+      /><button
+  style={blueBtn}
+  onClick={() => document.getElementById("uploadInput").click()}
+>
+  Create New +
+</button>
+    </div>
+
+    {/* COLLECTIONS */}
+    <h3 style={{color:"#242222"}}>Recent Collections</h3>
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(4, 1fr)",
+      gap: "15px",
+      marginTop: "10px"
+    }}>
+      {[1,2,3].map((i) => (
+        <div key={i} style={{
+          height: "120px",
+          borderRadius: "12px",
+          backgroundImage: "url('/images/art1.jpg')",
+          backgroundSize: "cover",
+          color: "#fff",
+          display: "flex",
+          alignItems: "end",
+          padding: "10px",
+          fontWeight: "600"
+        }}>
+          Abstract <br/> 42 Images
+        </div>
+      ))}
+
+      {/* NEW COLLECTION CARD */}
+      <div style={{
+        height: "120px",
+        borderRadius: "12px",
+        border: "2px dashed #cbd5f5",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        color: "#64748b",
+        fontWeight: "600"
+      }}>
+        + New Collection
+      </div>
+    </div>
+
+    {/* PHOTOS */}
+    <h3 style={{ marginTop: "25px", color: "#242222" }}>Recent Photos</h3>
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(4, 1fr)",
+      gap: "15px",
+      marginTop: "10px"
+    }}>
+   {photos.map((img, i) => (
+  <img
+    key={i}
+    src={img}
+    style={{
+      width: "100%",
+      height: "120px",
+      objectFit: "cover",
+      borderRadius: "12px"
+    }}
+  />
+))}
+    </div>
+
+    {/* STORAGE */}
+    <div style={{
+      marginTop: "25px",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      background: "#f1f5f9",
+      padding: "15px",
+      borderRadius: "12px"
+    }}>
+      <span>Storage: 32.5 Gb / 100 Gb</span>
+
+      <div style={{ display: "flex", gap: "10px" }}>
+        <button
+  style={blueBtn}
+  onClick={() => document.getElementById("uploadInput").click()}
+>
+  Upload Photos
+</button>
+
+        <button style={{
+          background: "linear-gradient(135deg, #3b82f6, #2563eb)",
+  color: "#dee1e6",
+  border: "none",
+  padding: "10px 18px",
+  borderRadius: "10px",
+        }}>
+          Clean Storage
+        </button>
+      </div>
+    </div>
+
+  </div>
+  ): activeTab === "Followers" ? (
 
   // ✅ FOLLOWERS UI
   <div style={styles.followersContainer}>
